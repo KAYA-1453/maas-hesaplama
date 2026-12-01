@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maaş Hesaplama Aracı</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Maaş Hesaplama Aracı</h1>
+          <p class="text-xs text-slate-500">Aylık Net Maaş, Yemek ve Yol Hakediş Hesaplayıcı</p>
+        </div>
+      </div>
+
+      <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
+        <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+        Pazar Hariç İş Günü
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Calculator Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Inputs Form (7 cols on desktop) -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Giriş Bilgileri</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Dönem seçin ve ücret / devamsızlık bilgilerinizi girin</p>
+          </div>
+          <button type="button" id="reset-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 rounded-lg transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Sıfırla
+          </button>
+        </div>
+
+        <!-- Step 1: Year & Month Selection -->
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Yıl Seçimi -->
+            <div>
+              <label for="input-year" class="block text-xs font-semibold text-slate-700 mb-1.5">Yıl Seçimi</label>
+              <div class="relative">
+                <select id="input-year" class="w-full appearance-none px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all cursor-pointer">
+                  <option value="">-- Yıl Seçiniz --</option>
+                  <option value="2025">2025</option>
+                  <option value="2026" selected>2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ay Seçimi -->
+            <div>
+              <label for="input-month" class="block text-xs font-semibold text-slate-700 mb-1.5">Ay Seçimi</label>
+              <div class="relative">
+                <select id="input-month" class="w-full appearance-none px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all cursor-pointer">
+                  <option value="">-- Ay Seçiniz --</option>
+                  <option value="0">Ocak</option>
+                  <option value="1">Şubat</option>
+                  <option value="2">Mart</option>
+                  <option value="3">Nisan</option>
+                  <option value="4">Mayıs</option>
+                  <option value="5">Haziran</option>
+                  <option value="6">Temmuz</option>
+                  <option value="7">Ağustos</option>
+                  <option value="8">Eylül</option>
+                  <option value="9">Ekim</option>
+                  <option value="10">Kasım</option>
+                  <option value="11" selected>Aralık</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Automatic Working Days Info Banner -->
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs">
+            <div class="flex items-center gap-2 text-indigo-900">
+              <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span><strong id="selected-period-label">Aralık 2026</strong> — Aydaki Toplam İş Günü (Pazar Hariç):</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="input-total-days" min="0" max="31" step="1" class="w-12 text-center font-bold text-indigo-700 bg-white border border-indigo-200 rounded-lg py-0.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/30" title="Otomatik hesaplanır, dilerseniz manuel düzenleyebilirsiniz" />
+              <span class="font-semibold text-indigo-900">gün</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Salary, Meal & Transport Inputs -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ücret & Yan Haklar</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Net Maaş -->
+            <div>
+              <label for="input-salary" class="block text-xs font-semibold text-slate-700 mb-1.5">Net Maaş (Sabit)</label>
+              <div class="relative">
+                <input type="number" id="input-salary" value="30000" min="0" step="100" placeholder="0"
+                  class="w-full pl-3.5 pr-8 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-all" />
+                <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-slate-400">₺</span>
+              </div>
+            </div>
+
+            <!-- Net Yemek -->
+            <div>
+              <label for="input-meal" class="block text-xs font-semibold text-slate-700 mb-1.5">Net Aylık Yemek</label>
+              <div class="relative">
+                <input type="number" id="input-meal" value="5000" min="0" step="50" placeholder="0"
+                  class="w-full pl-3.5 pr-8 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-all" />
+                <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-slate-400">₺</span>
+              </div>
+            </div>
+
+            <!-- Yol Günlük -->
+            <div>
+              <label for="input-transport" class="block text-xs font-semibold text-slate-700 mb-1.5">Yol (Günlük)</label>
+              <div class="relative">
+                <input type="number" id="input-transport" value="101.24" min="0" step="0.01" placeholder="0"
+                  class="w-full pl-3.5 pr-8 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-all" />
+                <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-slate-400">₺</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Absence & Leave Days -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Devamsızlık & İzin Durumu</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Gelmediğim Gün -->
+            <div>
+              <label for="input-absent" class="block text-xs font-semibold text-slate-700 mb-1.5">Gelmediğim Gün</label>
+              <div class="relative">
+                <input type="number" id="input-absent" value="0" min="0" max="31" step="0.5" placeholder="0"
+                  class="w-full pl-3.5 pr-12 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 tabular-nums transition-all" />
+                <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-medium text-slate-400">gün</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Maaş (30 gün üzerinden), yemek ve yoldan düşülür.</p>
+            </div>
+
+            <!-- Raporlu veya İzinli Olduğum Gün -->
+            <div>
+              <label for="input-leave" class="block text-xs font-semibold text-slate-700 mb-1.5">Raporlu / İzinli Olduğum Gün</label>
+              <div class="relative">
+                <input type="number" id="input-leave" value="0" min="0" max="31" step="0.5" placeholder="0"
+                  class="w-full pl-3.5 pr-12 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 tabular-nums transition-all" />
+                <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-medium text-slate-400">gün</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Maaştan düşülmez; yalnızca yemek ve yoldan düşülür.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Button -->
+        <div class="pt-2">
+          <button type="button" id="calculate-btn" class="w-full py-3 px-5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <span>Hesapla</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Live Calculation Result (5 cols on desktop) -->
+      <section class="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+        <!-- Hero Total Payout Card -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-6 shadow-md border border-slate-800 relative overflow-hidden">
+          <!-- Subtle decorative glow -->
+          <div class="absolute -top-12 -right-12 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between">
+            <span id="result-period-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 text-indigo-200">
+              Aralık 2026 Sonucu
+            </span>
+            <span class="text-xs text-slate-400">Net Ele Geçen</span>
+          </div>
+
+          <div class="mt-4">
+            <div class="text-xs font-medium uppercase tracking-wider text-slate-400">Toplam Ödeme</div>
+            <div id="res-total-payment" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums mt-1">
+              ₺0,00
+            </div>
+          </div>
+
+          <!-- Visual Stacked Proportion Bar -->
+          <div class="mt-5 space-y-2">
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex">
+              <div id="bar-salary" class="bg-indigo-500 h-full transition-all duration-300" style="width: 80%"></div>
+              <div id="bar-meal" class="bg-emerald-500 h-full transition-all duration-300" style="width: 13%"></div>
+              <div id="bar-transport" class="bg-amber-400 h-full transition-all duration-300" style="width: 7%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-300">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Maaş <span id="pct-salary" class="text-slate-400">0%</span></span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Yemek <span id="pct-meal" class="text-slate-400">0%</span></span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Yol <span id="pct-transport" class="text-slate-400">0%</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+          <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">Hesaplama Detayı</h3>
+
+          <!-- Working Days Summary Pill -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="text-[11px] font-medium text-slate-500">Aydaki Toplam Gün</div>
+              <div id="res-total-days" class="text-base font-bold text-slate-900 tabular-nums mt-0.5">27 gün</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+              <div class="text-[11px] font-medium text-emerald-700">Çalışılan Gün</div>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="res-worked-days" class="text-base font-bold text-emerald-900 tabular-nums">27 gün</span>
+                <span id="res-deducted-days-badge" class="hidden text-[11px] font-semibold text-rose-600">(-0)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Item Breakdown -->
+          <div class="divide-y divide-slate-100 text-sm">
+            <!-- Hakedilen Maaş -->
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-slate-800 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                  Hakedilen Maaş
+                </div>
+                <div id="res-salary-note" class="text-xs text-slate-400 mt-0.5 pl-4">Kesinti yok</div>
+              </div>
+              <div id="res-earned-salary" class="font-bold text-slate-900 tabular-nums">₺0,00</div>
+            </div>
+
+            <!-- Toplam Yemek -->
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-slate-800 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Toplam Yemek
+                </div>
+                <div id="res-meal-note" class="text-xs text-slate-400 mt-0.5 pl-4">27 / 27 gün üzerinden</div>
+              </div>
+              <div id="res-total-meal" class="font-bold text-slate-900 tabular-nums">₺0,00</div>
+            </div>
+
+            <!-- Toplam Yol -->
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-slate-800 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  Toplam Yol
+                </div>
+                <div id="res-transport-note" class="text-xs text-slate-400 mt-0.5 pl-4">27 gün × ₺101,24</div>
+              </div>
+              <div id="res-total-transport" class="font-bold text-slate-900 tabular-nums">₺0,00</div>
+            </div>
+          </div>
+
+          <!-- Copy Summary Action -->
+          <button type="button" id="copy-result-btn" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>Sonucu Kopyala</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const MONTHS_TR = [
+      'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+    ];
+
+    const currencyFormatter = new Intl.NumberFormat('tr-TR', {
+      style: 'currency',
+      currency: 'TRY',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    const numberFormatter = new Intl.NumberFormat('tr-TR', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    });
+
+    function formatTRY(amount) {
+      const safe = Number.isFinite(amount) ? amount : 0;
+      return currencyFormatter.format(safe);
+    }
+
+    /**
+     * Excel NETWORKDAYS.INTL(start, end, 11) equivalent:
+     * Counts all days in the given year & month (0-indexed) except Sundays (day === 0).
+     */
+    function getWorkdaysExcludingSundays(year, monthIndex) {
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      let workdays = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayOfWeek = new Date(year, monthIndex, d).getDay();
+        if (dayOfWeek !== 0) {
+          workdays++;
+        }
+      }
+      return workdays;
+    }
+
+    // DOM Elements
+    const yearEl = document.getElementById('input-year');
+    const monthEl = document.getElementById('input-month');
+    const totalDaysEl = document.getElementById('input-total-days');
+    const salaryEl = document.getElementById('input-salary');
+    const mealEl = document.getElementById('input-meal');
+    const transportEl = document.getElementById('input-transport');
+    const absentEl = document.getElementById('input-absent');
+    const leaveEl = document.getElementById('input-leave');
+
+    let latestResult = null;
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function syncPeriodWorkdays() {
+      const yearVal = yearEl.value;
+      const monthVal = monthEl.value;
+
+      if (!yearVal || monthVal === '') {
+        totalDaysEl.value = '0';
+        document.getElementById('selected-period-label').textContent = 'Dönem Seçilmedi';
+        return;
+      }
+
+      const year = parseInt(yearVal, 10);
+      const monthIdx = parseInt(monthVal, 10);
+      const workdays = getWorkdaysExcludingSundays(year, monthIdx);
+      totalDaysEl.value = workdays;
+      document.getElementById('selected-period-label').textContent = `${MONTHS_TR[monthIdx]} ${year}`;
+    }
+
+    function calculateAndRender() {
+      const yearVal = yearEl.value;
+      const monthVal = monthEl.value;
+      const hasValidPeriod = yearVal !== '' && monthVal !== '';
+
+      const year = hasValidPeriod ? parseInt(yearVal, 10) : null;
+      const monthIdx = hasValidPeriod ? parseInt(monthVal, 10) : null;
+      const periodName = hasValidPeriod
+        ? `${MONTHS_TR[monthIdx]} ${year}`
+        : (yearVal ? `${yearVal} (Ay Seçilmedi)` : (monthVal !== '' ? `${MONTHS_TR[parseInt(monthVal, 10)]} (Yıl Seçilmedi)` : 'Dönem Seçilmedi'));
+
+      const totalDays = Math.max(0, parseFloat(totalDaysEl.value) || 0);
+      const netSalary = Math.max(0, parseFloat(salaryEl.value) || 0);
+      const netMeal = Math.max(0, parseFloat(mealEl.value) || 0);
+      const dailyTransport = Math.max(0, parseFloat(transportEl.value) || 0);
+      const absentDays = Math.max(0, parseFloat(absentEl.value) || 0);
+      const leaveDays = Math.max(0, parseFloat(leaveEl.value) || 0);
+
+      // Exact Excel Formulas:
+      // 1. Çalışılan Gün = Aydaki Toplam Gün - (Gelmediğim Gün + Raporlu/İzinli Gün)
+      const totalDeductedDays = absentDays + leaveDays;
+      const workedDays = Math.max(0, totalDays - totalDeductedDays);
+
+      // 2. Hakedilen Maaş = Net Maaş * (30 - Gelmediğim Gün) / 30
+      const effectiveSalaryDays = Math.max(0, 30 - absentDays);
+      const earnedSalary = netSalary * effectiveSalaryDays / 30;
+      const salaryDeduction = netSalary - earnedSalary;
+
+      // 3. Toplam Yemek = Net Yemek * Çalışılan Gün / Aydaki Toplam Gün
+      const totalMeal = totalDays > 0 ? (netMeal * workedDays / totalDays) : 0;
+
+      // 4. Toplam Yol = Günlük Yol * Çalışılan Gün
+      const totalTransport = dailyTransport * workedDays;
+
+      // 5. Toplam Ödeme
+      const totalPayment = earnedSalary + totalMeal + totalTransport;
+
+      latestResult = {
+        periodName,
+        totalDays,
+        workedDays,
+        absentDays,
+        leaveDays,
+        earnedSalary,
+        totalMeal,
+        totalTransport,
+        totalPayment
+      };
+
+      // Update UI
+      document.getElementById('result-period-badge').textContent = hasValidPeriod ? `${periodName} Sonucu` : 'Dönem Seçilmedi';
+      document.getElementById('res-total-payment').textContent = formatTRY(totalPayment);
+
+      document.getElementById('res-total-days').textContent = `${numberFormatter.format(totalDays)} gün`;
+      document.getElementById('res-worked-days').textContent = `${numberFormatter.format(workedDays)} gün`;
+
+      const deductedBadge = document.getElementById('res-deducted-days-badge');
+      if (totalDeductedDays > 0 && totalDays > 0) {
+        deductedBadge.textContent = `(-${numberFormatter.format(totalDeductedDays)} gün)`;
+        deductedBadge.classList.remove('hidden');
+      } else {
+        deductedBadge.classList.add('hidden');
+      }
+
+      document.getElementById('res-earned-salary').textContent = formatTRY(earnedSalary);
+      const salaryNoteEl = document.getElementById('res-salary-note');
+      if (absentDays > 0 && netSalary > 0) {
+        salaryNoteEl.textContent = `${numberFormatter.format(absentDays)} gün devamsızlık kesintisi: -${formatTRY(salaryDeduction)}`;
+        salaryNoteEl.className = 'text-xs text-rose-600 font-medium mt-0.5 pl-4';
+      } else {
+        salaryNoteEl.textContent = 'Tam maaş (Kesinti yok)';
+        salaryNoteEl.className = 'text-xs text-slate-400 mt-0.5 pl-4';
+      }
+
+      document.getElementById('res-total-meal').textContent = formatTRY(totalMeal);
+      document.getElementById('res-meal-note').textContent = `${numberFormatter.format(workedDays)} / ${numberFormatter.format(totalDays)} gün üzerinden`;
+
+      document.getElementById('res-total-transport').textContent = formatTRY(totalTransport);
+      document.getElementById('res-transport-note').textContent = `${numberFormatter.format(workedDays)} gün × ${formatTRY(dailyTransport)}`;
+
+      // Update Stacked Bar Percentages
+      if (totalPayment > 0) {
+        const pSalary = Math.round((earnedSalary / totalPayment) * 100);
+        const pMeal = Math.round((totalMeal / totalPayment) * 100);
+        const pTransport = Math.max(0, 100 - pSalary - pMeal);
+
+        document.getElementById('bar-salary').style.width = `${(earnedSalary / totalPayment) * 100}%`;
+        document.getElementById('bar-meal').style.width = `${(totalMeal / totalPayment) * 100}%`;
+        document.getElementById('bar-transport').style.width = `${(totalTransport / totalPayment) * 100}%`;
+
+        document.getElementById('pct-salary').textContent = `${pSalary}%`;
+        document.getElementById('pct-meal').textContent = `${pMeal}%`;
+        document.getElementById('pct-transport').textContent = `${pTransport}%`;
+      } else {
+        document.getElementById('bar-salary').style.width = '0%';
+        document.getElementById('bar-meal').style.width = '0%';
+        document.getElementById('bar-transport').style.width = '0%';
+        document.getElementById('pct-salary').textContent = '0%';
+        document.getElementById('pct-meal').textContent = '0%';
+        document.getElementById('pct-transport').textContent = '0%';
+      }
+    }
+
+    // Event Listeners
+    yearEl.addEventListener('change', () => {
+      syncPeriodWorkdays();
+      calculateAndRender();
+    });
+
+    monthEl.addEventListener('change', () => {
+      syncPeriodWorkdays();
+      calculateAndRender();
+    });
+
+    [totalDaysEl, salaryEl, mealEl, transportEl, absentEl, leaveEl].forEach((input) => {
+      input.addEventListener('input', calculateAndRender);
+    });
+
+    document.getElementById('calculate-btn').addEventListener('click', () => {
+      calculateAndRender();
+      showToast('Hesaplama güncellendi.');
+    });
+
+    /**
+     * Resets EVERY input field including Year, Month, Salary, Meal, Transport, Absent, and Leave to default/0.
+     */
+    function resetAllFieldsToZero() {
+      yearEl.value = '';
+      monthEl.value = '';
+      totalDaysEl.value = '0';
+      salaryEl.value = '0';
+      mealEl.value = '0';
+      transportEl.value = '0';
+      absentEl.value = '0';
+      leaveEl.value = '0';
+      syncPeriodWorkdays();
+      calculateAndRender();
+      showToast('Yıl, ay, maaş, yemek, yol ve izin dahil tüm alanlar sıfırlandı.');
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', resetAllFieldsToZero);
+
+    // Keyboard listener: typing "sıfırla" anywhere outside of input fields triggers full reset
+    let keyBuffer = '';
+    let keyBufferTimer = null;
+
+    document.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
+        return;
+      }
+
+      if (e.key && e.key.length === 1) {
+        keyBuffer += e.key.toLocaleLowerCase('tr-TR');
+        if (keyBuffer.length > 20) {
+          keyBuffer = keyBuffer.slice(-20);
+        }
+
+        clearTimeout(keyBufferTimer);
+        keyBufferTimer = setTimeout(() => {
+          keyBuffer = '';
+        }, 1500);
+
+        if (keyBuffer.endsWith('sıfırla') || keyBuffer.endsWith('sifirla')) {
+          keyBuffer = '';
+          resetAllFieldsToZero();
+        }
+      }
+    });
+
+    document.getElementById('copy-result-btn').addEventListener('click', () => {
+      if (!latestResult) return;
+      const r = latestResult;
+      const summaryText = [
+        `📅 Dönem: ${r.periodName} (Toplam ${r.totalDays} iş günü)`,
+        `👷 Çalışılan Gün: ${r.workedDays} gün` + (r.absentDays > 0 || r.leaveDays > 0 ? ` (Gelmediği: ${r.absentDays}, Rapor/İzin: ${r.leaveDays})` : ''),
+        `💵 Hakedilen Maaş: ${formatTRY(r.earnedSalary)}`,
+        `🍽️ Toplam Yemek: ${formatTRY(r.totalMeal)}`,
+        `🚌 Toplam Yol: ${formatTRY(r.totalTransport)}`,
+        `✅ TOPLAM ÖDEME: ${formatTRY(r.totalPayment)}`
+      ].join('\n');
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = summaryText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Hesaplama özeti panoya kopyalandı.');
+      } catch (err) {
+        showToast('Kopyalama başarısız oldu.');
+      }
+      document.body.removeChild(tempArea);
+    });
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      syncPeriodWorkdays();
+      calculateAndRender();
+    });
+  </script>
+</body>
+</html>
