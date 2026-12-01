@@ -95,9 +95,9 @@
               <label for="input-year" class="block text-xs font-semibold text-slate-700 mb-1.5">Yıl Seçimi</label>
               <div class="relative">
                 <select id="input-year" class="w-full appearance-none px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all cursor-pointer">
-                  <option value="">-- Yıl Seçiniz --</option>
+                  <option value="" selected>-- Yıl Seçiniz --</option>
                   <option value="2025">2025</option>
-                  <option value="2026" selected>2026</option>
+                  <option value="2026">2026</option>
                   <option value="2027">2027</option>
                   <option value="2028">2028</option>
                 </select>
@@ -114,7 +114,7 @@
               <label for="input-month" class="block text-xs font-semibold text-slate-700 mb-1.5">Ay Seçimi</label>
               <div class="relative">
                 <select id="input-month" class="w-full appearance-none px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all cursor-pointer">
-                  <option value="">-- Ay Seçiniz --</option>
+                  <option value="" selected>-- Ay Seçiniz --</option>
                   <option value="0">Ocak</option>
                   <option value="1">Şubat</option>
                   <option value="2">Mart</option>
@@ -126,7 +126,7 @@
                   <option value="8">Eylül</option>
                   <option value="9">Ekim</option>
                   <option value="10">Kasım</option>
-                  <option value="11" selected>Aralık</option>
+                  <option value="11">Aralık</option>
                 </select>
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,10 +143,10 @@
               <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span><strong id="selected-period-label">Aralık 2026</strong> — Aydaki Toplam İş Günü (Pazar Hariç):</span>
+              <span><strong id="selected-period-label">Dönem Seçilmedi</strong> — Aydaki Toplam İş Günü (Pazar Hariç):</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <input type="number" id="input-total-days" min="0" max="31" step="1" class="w-12 text-center font-bold text-indigo-700 bg-white border border-indigo-200 rounded-lg py-0.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/30" title="Otomatik hesaplanır, dilerseniz manuel düzenleyebilirsiniz" />
+              <input type="number" id="input-total-days" value="0" min="0" max="31" step="1" class="w-12 text-center font-bold text-indigo-700 bg-white border border-indigo-200 rounded-lg py-0.5 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500/30" title="Otomatik hesaplanır, dilerseniz manuel düzenleyebilirsiniz" />
               <span class="font-semibold text-indigo-900">gün</span>
             </div>
           </div>
@@ -161,7 +161,7 @@
             <div>
               <label for="input-salary" class="block text-xs font-semibold text-slate-700 mb-1.5">Net Maaş (Sabit)</label>
               <div class="relative">
-                <input type="number" id="input-salary" value="30000" min="0" step="100" placeholder="0"
+                <input type="number" id="input-salary" value="0" min="0" step="100" placeholder="0"
                   class="w-full pl-3.5 pr-8 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-all" />
                 <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-slate-400">₺</span>
               </div>
@@ -171,7 +171,7 @@
             <div>
               <label for="input-meal" class="block text-xs font-semibold text-slate-700 mb-1.5">Net Aylık Yemek</label>
               <div class="relative">
-                <input type="number" id="input-meal" value="5000" min="0" step="50" placeholder="0"
+                <input type="number" id="input-meal" value="0" min="0" step="50" placeholder="0"
                   class="w-full pl-3.5 pr-8 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-all" />
                 <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-slate-400">₺</span>
               </div>
@@ -181,7 +181,7 @@
             <div>
               <label for="input-transport" class="block text-xs font-semibold text-slate-700 mb-1.5">Yol (Günlük)</label>
               <div class="relative">
-                <input type="number" id="input-transport" value="101.24" min="0" step="0.01" placeholder="0"
+                <input type="number" id="input-transport" value="0" min="0" step="0.01" placeholder="0"
                   class="w-full pl-3.5 pr-8 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-all" />
                 <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-slate-400">₺</span>
               </div>
@@ -238,7 +238,7 @@
 
           <div class="flex items-center justify-between">
             <span id="result-period-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-white/10 text-indigo-200">
-              Aralık 2026 Sonucu
+              Dönem Seçilmedi
             </span>
             <span class="text-xs text-slate-400">Net Ele Geçen</span>
           </div>
@@ -253,9 +253,9 @@
           <!-- Visual Stacked Proportion Bar -->
           <div class="mt-5 space-y-2">
             <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex">
-              <div id="bar-salary" class="bg-indigo-500 h-full transition-all duration-300" style="width: 80%"></div>
-              <div id="bar-meal" class="bg-emerald-500 h-full transition-all duration-300" style="width: 13%"></div>
-              <div id="bar-transport" class="bg-amber-400 h-full transition-all duration-300" style="width: 7%"></div>
+              <div id="bar-salary" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%"></div>
+              <div id="bar-meal" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+              <div id="bar-transport" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-300">
               <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Maaş <span id="pct-salary" class="text-slate-400">0%</span></span>
@@ -273,12 +273,12 @@
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
               <div class="text-[11px] font-medium text-slate-500">Aydaki Toplam Gün</div>
-              <div id="res-total-days" class="text-base font-bold text-slate-900 tabular-nums mt-0.5">27 gün</div>
+              <div id="res-total-days" class="text-base font-bold text-slate-900 tabular-nums mt-0.5">0 gün</div>
             </div>
             <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
               <div class="text-[11px] font-medium text-emerald-700">Çalışılan Gün</div>
               <div class="flex items-baseline gap-1.5 mt-0.5">
-                <span id="res-worked-days" class="text-base font-bold text-emerald-900 tabular-nums">27 gün</span>
+                <span id="res-worked-days" class="text-base font-bold text-emerald-900 tabular-nums">0 gün</span>
                 <span id="res-deducted-days-badge" class="hidden text-[11px] font-semibold text-rose-600">(-0)</span>
               </div>
             </div>
@@ -293,7 +293,7 @@
                   <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
                   Hakedilen Maaş
                 </div>
-                <div id="res-salary-note" class="text-xs text-slate-400 mt-0.5 pl-4">Kesinti yok</div>
+                <div id="res-salary-note" class="text-xs text-slate-400 mt-0.5 pl-4">Tam maaş (Kesinti yok)</div>
               </div>
               <div id="res-earned-salary" class="font-bold text-slate-900 tabular-nums">₺0,00</div>
             </div>
@@ -305,7 +305,7 @@
                   <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                   Toplam Yemek
                 </div>
-                <div id="res-meal-note" class="text-xs text-slate-400 mt-0.5 pl-4">27 / 27 gün üzerinden</div>
+                <div id="res-meal-note" class="text-xs text-slate-400 mt-0.5 pl-4">0 / 0 gün üzerinden</div>
               </div>
               <div id="res-total-meal" class="font-bold text-slate-900 tabular-nums">₺0,00</div>
             </div>
@@ -317,7 +317,7 @@
                   <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                   Toplam Yol
                 </div>
-                <div id="res-transport-note" class="text-xs text-slate-400 mt-0.5 pl-4">27 gün × ₺101,24</div>
+                <div id="res-transport-note" class="text-xs text-slate-400 mt-0.5 pl-4">0 gün × ₺0,00</div>
               </div>
               <div id="res-total-transport" class="font-bold text-slate-900 tabular-nums">₺0,00</div>
             </div>
@@ -544,7 +544,7 @@
     /**
      * Resets EVERY input field including Year, Month, Salary, Meal, Transport, Absent, and Leave to default/0.
      */
-    function resetAllFieldsToZero() {
+    function resetAllFieldsToZero(silent = false) {
       yearEl.value = '';
       monthEl.value = '';
       totalDaysEl.value = '0';
@@ -555,10 +555,12 @@
       leaveEl.value = '0';
       syncPeriodWorkdays();
       calculateAndRender();
-      showToast('Yıl, ay, maaş, yemek, yol ve izin dahil tüm alanlar sıfırlandı.');
+      if (!silent) {
+        showToast('Yıl, ay, maaş, yemek, yol ve izin dahil tüm alanlar sıfırlandı.');
+      }
     }
 
-    document.getElementById('reset-btn').addEventListener('click', resetAllFieldsToZero);
+    document.getElementById('reset-btn').addEventListener('click', () => resetAllFieldsToZero(false));
 
     // Keyboard listener: typing "sıfırla" anywhere outside of input fields triggers full reset
     let keyBuffer = '';
@@ -583,7 +585,7 @@
 
         if (keyBuffer.endsWith('sıfırla') || keyBuffer.endsWith('sifirla')) {
           keyBuffer = '';
-          resetAllFieldsToZero();
+          resetAllFieldsToZero(false);
         }
       }
     });
@@ -613,10 +615,9 @@
       document.body.removeChild(tempArea);
     });
 
-    // Initialize on load
+    // Initialize on load with all fields set to zero/unselected
     window.addEventListener('DOMContentLoaded', () => {
-      syncPeriodWorkdays();
-      calculateAndRender();
+      resetAllFieldsToZero(true);
     });
   </script>
 </body>
